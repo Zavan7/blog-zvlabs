@@ -3,32 +3,32 @@
 {% if assunto_atual %}
 {{ assunto_atual.nome }} · Blog ZV Labs
 {% else %}
-Blog ZV Labs
+{{ secao_atual.label }} · Blog ZV Labs
 {% endif %}
 {% endblock head_title %}
 {% block content %}
 <section class="capa colunas" aria-labelledby="titulo-capa">
   <div class="coluna-principal">
-    <h1 id="titulo-capa" class="chamada">Automação, Python e Django na prática.</h1>
-    <p class="apoio">Anotações de quem constrói o Maestro, um orquestrador de robôs RPA: o que funcionou, o que quebrou e por quê.</p>
+    <h1 id="titulo-capa" class="chamada">{{ abertura.chamada }}</h1>
+    <p class="apoio">{{ abertura.apoio }}</p>
   </div>
 </section>
 
 <section class="lista" id="posts" aria-labelledby="titulo-lista">
   <div class="lista-topo colunas">
-    <h2 id="titulo-lista" class="lista-rotulo coluna-margem">Posts</h2>
+    <h2 id="titulo-lista" class="lista-rotulo coluna-margem">{{ abertura.rotulo }}</h2>
     <div class="lista-barra coluna-principal">
       <ul class="filtros" aria-label="Filtrar por assunto">
         {% if assunto_atual %}
-        <li><a class="filtro" href="{% url 'post_list' %}#posts">Todos</a></li>
+        <li><a class="filtro" href="{{ request.path }}#posts">Todos</a></li>
         {% else %}
-        <li><a class="filtro" href="{% url 'post_list' %}#posts" aria-current="page">Todos</a></li>
+        <li><a class="filtro" href="{{ request.path }}#posts" aria-current="page">Todos</a></li>
         {% endif %}
         {% for assunto in assuntos %}
         {% if assunto == assunto_atual %}
-        <li><a class="filtro" href="{% url 'post_list' %}?assunto={{ assunto.slug }}#posts" aria-current="page">{{ assunto.nome }}</a></li>
+        <li><a class="filtro" href="?assunto={{ assunto.slug }}#posts" aria-current="page">{{ assunto.nome }}</a></li>
         {% else %}
-        <li><a class="filtro" href="{% url 'post_list' %}?assunto={{ assunto.slug }}#posts">{{ assunto.nome }}</a></li>
+        <li><a class="filtro" href="?assunto={{ assunto.slug }}#posts">{{ assunto.nome }}</a></li>
         {% endif %}
         {% endfor %}
       </ul>
@@ -50,8 +50,31 @@ Blog ZV Labs
   </article>
   {% empty %}
   <div class="colunas">
-    <p class="vazio coluna-principal">Nenhum post publicado ainda.</p>
+    <p class="vazio coluna-principal">Nada publicado aqui ainda.</p>
   </div>
   {% endfor %}
 </section>
+
+{% if ebooks %}
+<section class="lista" id="ebooks" aria-labelledby="titulo-ebooks">
+  <div class="lista-topo colunas">
+    <h2 id="titulo-ebooks" class="lista-rotulo coluna-margem">E-books</h2>
+    <p class="lista-conta coluna-principal">Série Guia Absoluto</p>
+  </div>
+
+  {% for ebook in ebooks %}
+  <article class="post colunas">
+    <p class="post-meta coluna-margem">{{ ebook.get_situacao_display }}</p>
+    <div class="coluna-principal">
+      {% if ebook.link %}
+      <h3 class="post-titulo"><a class="post-link" href="{{ ebook.link }}">{{ ebook.titulo }}</a></h3>
+      {% else %}
+      <h3 class="post-titulo">{{ ebook.titulo }}</h3>
+      {% endif %}
+      <p class="post-resumo">{{ ebook.descricao }}</p>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
 {% endblock content %}

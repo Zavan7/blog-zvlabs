@@ -22,9 +22,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Constraint `post_publicado_tem_data` (migração `0002`): o banco recusa post publicado sem data.
 - Log do app `blog` no terminal (`LOGGING`).
 - `coverage` como dependência de desenvolvimento.
+- Seções Notícias (`/`), RPA (`/rpa/`) e ZV Labs (`/zv-labs/`), com o campo `secao` no post (migração `0003`; os posts que já existiam vão para ZV Labs).
+- Model `Ebook` e a área de e-books na página da ZV Labs.
 
 ### Alterado
 
+- A página inicial mostra só as notícias; o link de voltar e a navegação anterior/próximo ficam dentro da seção do post.
 - A data de publicação que faltar é preenchida em `Post.clean()`, e não mais no admin.
 - Um `#` no texto do post vira `<h2>` e entra no índice; o único `<h1>` da página é o título.
 - Os ids dos subtítulos levam o prefixo `secao-` (por exemplo `#secao-o-problema`).

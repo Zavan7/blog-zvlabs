@@ -19,7 +19,7 @@ from django.http import HttpRequest
 from django.utils import timezone
 
 from blog import services
-from blog.models import Assunto, Comentario, Inscrito, Post
+from blog.models import Assunto, Comentario, Ebook, Inscrito, Post
 
 
 class SoDonoAdmin(admin.ModelAdmin[Any]):
@@ -105,12 +105,13 @@ class PostAdmin(SoDonoAdmin):
 
     list_display = [
         "titulo",
+        "secao",
         "status",
         "publicado_em",
         "notificado_em",
         "qtd_comentarios_pendentes",
     ]
-    list_filter = ["status", "assuntos"]
+    list_filter = ["secao", "status", "assuntos"]
     search_fields = ["titulo", "resumo", "conteudo"]
     prepopulated_fields = {"slug": ["titulo"]}
     filter_horizontal = ["assuntos"]
@@ -119,6 +120,7 @@ class PostAdmin(SoDonoAdmin):
     fields = [
         "titulo",
         "slug",
+        "secao",
         "resumo",
         "conteudo",
         "assuntos",
@@ -201,6 +203,19 @@ class PostAdmin(SoDonoAdmin):
             f"{len(rascunhos)} post(s) publicado(s).",
             messages.SUCCESS,
         )
+
+
+@admin.register(Ebook)
+class EbookAdmin(SoDonoAdmin):
+    """Cadastro dos e-books mostrados na página da ZV Labs.
+
+    English:
+        Registry of the e-books shown on the ZV Labs page.
+    """
+
+    list_display = ["titulo", "situacao", "ordem", "link"]
+    list_filter = ["situacao"]
+    search_fields = ["titulo", "descricao"]
 
 
 @admin.register(Comentario)

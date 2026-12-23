@@ -1,7 +1,7 @@
-"""Models do blog: assuntos, posts, comentários e inscritos.
+"""Models do blog: assuntos, posts, e-books, comentários e inscritos.
 
 English:
-    Blog models: topics, posts, comments and subscribers.
+    Blog models: topics, posts, e-books, comments and subscribers.
 """
 
 import uuid
@@ -97,8 +97,31 @@ class Post(models.Model):
         RASCUNHO = "rascunho", "Rascunho"
         PUBLICADO = "publicado", "Publicado"
 
+    class Secao(models.TextChoices):
+        """Seção do site em que o post aparece (uma por post).
+
+        Diferente do assunto, que é livre e pode ser mais de um, a seção
+        decide a página do post.
+
+        English:
+            Site section where the post shows up (one per post).
+
+            Unlike the topic, which is free and may be more than one, the
+            section decides the post's page.
+        """
+
+        NOTICIAS = "noticias", "Notícias"
+        RPA = "rpa", "RPA"
+        ZVLABS = "zvlabs", "ZV Labs"
+
     titulo = models.CharField("título", max_length=200)
     slug = models.SlugField(max_length=200, unique=True)
+    secao = models.CharField(
+        "seção",
+        max_length=10,
+        choices=Secao.choices,
+        help_text="Página em que o post aparece.",
+    )
     resumo = models.CharField(
         max_length=300,
         help_text="Descrição curta mostrada na listagem e no e-mail.",
@@ -175,6 +198,15 @@ class Post(models.Model):
         """
         return reverse("post_detail", kwargs={"slug": self.slug})
 
+    @property
+    def secao_url(self) -> str:
+        """Retorna o caminho da página da seção do post.
+
+        English:
+            Returns the path of the post's section page.
+        """
+        return reverse(ROTAS_SECOES[self.secao])
+
     def clean(self) -> None:
         """Preenche a data de publicação com agora, se faltar.
 
@@ -240,6 +272,71 @@ class Post(models.Model):
         """
         palavras = len(self.conteudo.split())
         return max(1, round(palavras / PALAVRAS_POR_MINUTO))
+
+
+# Nome da rota de cada seção; a de notícias é a página inicial.
+ROTAS_SECOES: dict[str, str] = {
+    Post.Secao.NOTICIAS: "post_list",
+    Post.Secao.RPA: "rpa_list",
+    Post.Secao.ZVLABS: "zvlabs_list",
+}
+
+
+class Ebook(models.Model):
+    """E-book da série Guia Absoluto, mostrado na página da ZV Labs.
+
+    English:
+        E-book of the Guia Absoluto series, shown on the ZV Labs page.
+    """
+
+    class Situacao(models.TextChoices):
+        """Andamento do e-book.
+
+        English:
+            E-book progress.
+        """
+
+        EM_PRODUCAO = "em_producao", "Em produção"
+        PRONTO = "pronto", "Pronto"
+
+    titulo = models.CharField("título", max_length=200, unique=True)
+    descricao = models.CharField(
+        "descrição",
+        max_length=300,
+        help_text="O que a pessoa aprende com o guia.",
+    )
+    situacao = models.CharField(
+        "situação",
+        max_length=15,
+        choices=Situacao.choices,
+        default=Situacao.EM_PRODUCAO,
+    )
+    link = models.URLField(
+        blank=True,
+        help_text="Onde encontrar o e-book. Vazio esconde o link.",
+    )
+    ordem = models.PositiveSmallIntegerField(
+        default=0, help_text="Menor aparece primeiro."
+    )
+
+    class Meta:
+        """Ordem escolhida pelo dono; o título desempata.
+
+        English:
+            Order chosen by the owner; the title breaks ties.
+        """
+
+        ordering = ["ordem", "titulo"]
+        verbose_name = "e-book"
+        verbose_name_plural = "e-books"
+
+    def __str__(self) -> str:
+        """Retorna o título do e-book.
+
+        English:
+            Returns the e-book title.
+        """
+        return self.titulo
 
 
 class Comentario(models.Model):

@@ -10,6 +10,8 @@ from blog import views
 
 urlpatterns = [
     path("", views.post_list, name="post_list"),
+    path("rpa/", views.rpa_list, name="rpa_list"),
+    path("zv-labs/", views.zvlabs_list, name="zvlabs_list"),
     path("posts/<slug:slug>/", views.post_detail, name="post_detail"),
     path(
         "posts/<slug:slug>/comentar/",

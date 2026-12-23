@@ -9,7 +9,7 @@
 {% block content %}
 <article>
   <header class="artigo-topo colunas">
-    <div class="coluna-margem"><a class="voltar" href="{% url 'post_list' %}#posts">Todos os posts</a></div>
+    <div class="coluna-margem"><a class="voltar" href="{{ post.secao_url }}#posts">Voltar para {{ post.get_secao_display }}</a></div>
     <div class="coluna-principal">
       <h1 class="manchete">{{ post.titulo }}</h1>
       <p class="subtitulo">{{ post.resumo }}</p>

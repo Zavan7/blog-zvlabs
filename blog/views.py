@@ -1,16 +1,17 @@
-"""Views públicas do blog: listagem, post, comentário e inscrição.
+"""Views públicas do blog: seções, post, comentário e inscrição.
 
 Publicar posts e moderar comentários acontece só no admin, pelo dono do
 blog. Toda ação que altera dados aqui é POST.
 
 English:
-    Public blog views: list, post, comment and subscription.
+    Public blog views: sections, post, comment and subscription.
 
     Publishing posts and moderating comments only happen in the admin, by
     the blog owner. Every data-changing action here is POST.
 """
 
 import uuid
+from typing import Any
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -26,52 +27,76 @@ from django.views.decorators.http import (
 
 from blog import services
 from blog.forms import ComentarioForm
-from blog.models import Assunto, Comentario, Inscrito, Post
+from blog.models import Assunto, Comentario, Ebook, Inscrito, Post
+from blog.secoes import ABERTURAS
 from blog.tipos import RequisicaoAutenticada
 
 
 @require_GET
 def post_list(request: HttpRequest) -> HttpResponse:
-    """Lista os posts publicados, com filtro opcional por assunto.
-
-    O filtro chega como ``?assunto=<slug>``. Assunto inexistente devolve
-    404, para não mostrar uma lista vazia enganosa.
+    """Mostra a página inicial, com as notícias do mundo tech.
 
     Args:
         request: requisição atual.
 
     Returns:
-        A página da listagem.
+        A página da seção de notícias.
 
     English:
-        Lists published posts, with an optional topic filter.
-
-        The filter arrives as ``?assunto=<slug>``. An unknown topic returns
-        404, so a misleading empty list is never shown.
+        Shows the home page, with the tech world news.
 
         Args:
             request: current request.
 
         Returns:
-            The list page.
+            The news section page.
     """
-    posts = Post.objects.publicados().prefetch_related("assuntos")
-    assunto_atual: Assunto | None = None
-    slug = request.GET.get("assunto", "").strip()
-    if slug:
-        assunto_atual = get_object_or_404(Assunto, slug=slug)
-        posts = posts.filter(assuntos=assunto_atual)
-    assuntos = Assunto.objects.filter(
-        posts__in=Post.objects.publicados()
-    ).distinct()
-    return render(
-        request,
-        "blog/post_list.html",
-        {
-            "posts": posts,
-            "assuntos": assuntos,
-            "assunto_atual": assunto_atual,
-        },
+    return _pagina_secao(request, Post.Secao.NOTICIAS)
+
+
+@require_GET
+def rpa_list(request: HttpRequest) -> HttpResponse:
+    """Mostra os posts sobre RPA.
+
+    Args:
+        request: requisição atual.
+
+    Returns:
+        A página da seção de RPA.
+
+    English:
+        Shows the posts about RPA.
+
+        Args:
+            request: current request.
+
+        Returns:
+            The RPA section page.
+    """
+    return _pagina_secao(request, Post.Secao.RPA)
+
+
+@require_GET
+def zvlabs_list(request: HttpRequest) -> HttpResponse:
+    """Mostra o andamento da ZV Labs e os e-books.
+
+    Args:
+        request: requisição atual.
+
+    Returns:
+        A página da seção da ZV Labs.
+
+    English:
+        Shows the ZV Labs progress and the e-books.
+
+        Args:
+            request: current request.
+
+        Returns:
+            The ZV Labs section page.
+    """
+    return _pagina_secao(
+        request, Post.Secao.ZVLABS, {"ebooks": Ebook.objects.all()}
     )
 
 
@@ -233,6 +258,67 @@ def unsubscribe(request: HttpRequest, token: uuid.UUID) -> HttpResponse:
     )
 
 
+def _pagina_secao(
+    request: HttpRequest,
+    secao: Post.Secao,
+    extra: dict[str, Any] | None = None,
+) -> HttpResponse:
+    """Renderiza uma seção com seus posts, com filtro opcional por assunto.
+
+    O filtro chega como ``?assunto=<slug>``. Assunto inexistente devolve
+    404, para não mostrar uma lista vazia enganosa. Os filtros oferecidos
+    são só os assuntos que têm post publicado nesta seção.
+
+    Args:
+        request: requisição atual.
+        secao: seção mostrada.
+        extra: dados que só esta seção tem.
+
+    Returns:
+        A página da seção.
+
+    Raises:
+        Http404: se o assunto não existe.
+
+    English:
+        Renders a section with its posts, with an optional topic filter.
+
+        The filter arrives as ``?assunto=<slug>``. An unknown topic returns
+        404, so a misleading empty list is never shown. Only topics with a
+        published post in this section are offered as filters.
+
+        Args:
+            request: current request.
+            secao: section shown.
+            extra: data only this section has.
+
+        Returns:
+            The section page.
+
+        Raises:
+            Http404: if the topic does not exist.
+    """
+    da_secao = Post.objects.publicados().filter(secao=secao)
+    posts = da_secao.prefetch_related("assuntos")
+    assunto_atual: Assunto | None = None
+    slug = request.GET.get("assunto", "").strip()
+    if slug:
+        assunto_atual = get_object_or_404(Assunto, slug=slug)
+        posts = posts.filter(assuntos=assunto_atual)
+    return render(
+        request,
+        "blog/post_list.html",
+        {
+            "posts": posts,
+            "assuntos": Assunto.objects.filter(posts__in=da_secao).distinct(),
+            "assunto_atual": assunto_atual,
+            "secao_atual": secao,
+            "abertura": ABERTURAS[secao],
+            **(extra or {}),
+        },
+    )
+
+
 def _pagina_post(
     request: HttpRequest,
     post: Post,
@@ -243,7 +329,8 @@ def _pagina_post(
 
     Usada pela página do post e pelo envio de comentário com erro, para
     as duas mostrarem a mesma coisa. Também busca o post anterior e o
-    próximo (pela data de publicação) para a navegação do rodapé.
+    próximo da mesma seção (pela data de publicação) para a navegação
+    do rodapé.
 
     Args:
         request: requisição atual.
@@ -259,7 +346,8 @@ def _pagina_post(
 
         Used by the post page and by a comment submission with errors, so
         both show the same thing. It also fetches the previous and next
-        posts (by publication date) for the footer navigation.
+        posts of the same section (by publication date) for the footer
+        navigation.
 
         Args:
             request: current request.
@@ -277,7 +365,7 @@ def _pagina_post(
     )
     # Posts publicados juntos ("Publicar agora") têm a mesma data; o pk
     # desempata, senão um pularia o outro na navegação.
-    publicados = Post.objects.publicados()
+    publicados = Post.objects.publicados().filter(secao=post.secao)
     mesma_data = Q(publicado_em=post.publicado_em)
     anterior = (
         publicados.filter(
@@ -300,6 +388,7 @@ def _pagina_post(
         "blog/post_detail.html",
         {
             "post": post,
+            "secao_atual": post.secao,
             "comentarios": comentarios,
             "form": form,
             "anterior": anterior,

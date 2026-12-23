@@ -50,6 +50,7 @@ class PublicacaoAdminTests(TestCase):
         dados = {
             "titulo": "Post novo",
             "slug": "post-novo",
+            "secao": Post.Secao.NOTICIAS,
             "resumo": "Resumo",
             "conteudo": "Texto",
             "status": Post.Status.PUBLICADO,
