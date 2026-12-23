@@ -6,6 +6,8 @@ Blog pessoal do Vitor, em Django. Projeto separado do Maestro, ligado ao portfó
 
 ## O que faz
 
+- **Três seções**: Notícias (página inicial, `/`), RPA (`/rpa/`) e ZV Labs (`/zv-labs/`). Cada post fica em uma seção, escolhida no admin, e o filtro por assunto vale dentro dela.
+- **E-books** da série Guia Absoluto na página da ZV Labs, cadastrados no admin com situação (em produção ou pronto) e link opcional.
 - **Posts em Markdown**, com título, resumo, assuntos e data de publicação. A listagem destaca o post mais novo, mostra o tempo de leitura e filtra por assunto (`/?assunto=django`).
 - **Página do post** com ficha (autor, data, leitura, assuntos), índice "Neste post", navegação para o post anterior e o próximo, e blocos de código com linguagem, linhas numeradas e botão "Copiar".
 - **Markdown seguro**: o HTML passa pelo `nh3`, que remove `<script>`, eventos e links `javascript:`. Um `#` no texto vira `<h2>` (o `<h1>` da página é o título do post), e os subtítulos ganham ids com o prefixo `secao-` para não repetir ids da página.
@@ -38,7 +40,7 @@ uv run manage.py createsuperuser
 uv run manage.py runserver
 ```
 
-Abra `http://127.0.0.1:8000/admin/`, crie um assunto e um post com status "Publicado". Com `EMAIL_BACKEND=console`, os e-mails aparecem no terminal do `runserver`.
+Abra `http://127.0.0.1:8000/admin/`, crie um assunto e um post com seção e status "Publicado". Com `EMAIL_BACKEND=console`, os e-mails aparecem no terminal do `runserver`.
 
 ### Variáveis do `.env`
 
@@ -118,9 +120,10 @@ uv run coverage report --include="blog/*" --omit="blog/tests/*,blog/migrations/*
 | H. Comentários com moderação | pronto |
 | I. E-mail ao publicar | pronto |
 | J. Visual do front-end de referência | pronto neste repositório; falta o botão no Maestro (`BLOG_URL` no `.env` de lá) |
-| K. Testes | 93 testes, 100% de cobertura no app `blog` |
+| K. Testes | 100 testes, 100% de cobertura no app `blog` |
 | L. Deploy e segurança | settings de produção prontos; falta hospedagem, HTTPS, SMTP e cron |
 | M. README, CHANGELOG, commit | em andamento |
+| N. Seções (Notícias, RPA, ZV Labs) e e-books | pronto |
 
 ## Pendências técnicas
 

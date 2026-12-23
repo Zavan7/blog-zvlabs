@@ -33,6 +33,7 @@ def criar_post(autor, slug="primeiro-post", publicado=True, **extra):
     dados = {
         "titulo": "Primeiro post",
         "slug": slug,
+        "secao": Post.Secao.NOTICIAS,
         "resumo": "Um resumo curto.",
         "conteudo": "# Olá\n\nTexto **forte**.",
         "autor": autor,

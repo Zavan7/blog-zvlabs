@@ -689,3 +689,6 @@ button.inscrever-botao { margin-left: 8px; border: 0; }
 }
 .entrar textarea:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .erros { margin: 0 0 12px; padding: 0; list-style: none; color: var(--tinta); font-weight: 500; }
+
+/* Seção aberta no menu */
+.menu-link[aria-current="page"] { color: var(--tinta); }

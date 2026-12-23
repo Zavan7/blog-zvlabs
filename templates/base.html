@@ -36,7 +36,21 @@ Blog ZV Labs
 <header class="topo">
   <a class="marca" href="{% url 'post_list' %}">ZV Labs</a>
   <nav class="menu" aria-label="Principal">
-    <a class="menu-link" href="{% url 'post_list' %}#posts">Posts</a>
+    {% if secao_atual == "noticias" %}
+    <a class="menu-link" href="{% url 'post_list' %}" aria-current="page">Notícias</a>
+    {% else %}
+    <a class="menu-link" href="{% url 'post_list' %}">Notícias</a>
+    {% endif %}
+    {% if secao_atual == "rpa" %}
+    <a class="menu-link" href="{% url 'rpa_list' %}" aria-current="page">RPA</a>
+    {% else %}
+    <a class="menu-link" href="{% url 'rpa_list' %}">RPA</a>
+    {% endif %}
+    {% if secao_atual == "zvlabs" %}
+    <a class="menu-link" href="{% url 'zvlabs_list' %}" aria-current="page">ZV Labs</a>
+    {% else %}
+    <a class="menu-link" href="{% url 'zvlabs_list' %}">ZV Labs</a>
+    {% endif %}
     {% if portfolio_url %}
     <a class="menu-link" href="{{ portfolio_url }}">Portfólio</a>
     {% endif %}
